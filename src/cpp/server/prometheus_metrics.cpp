@@ -3,6 +3,7 @@
 #include "lemon/backends/backend_descriptor_registry.h"
 #include "lemon/utils/url_utils.h"
 #include "lemon/version.h"
+#include "prometheus_metrics_internal.h"
 
 #include <algorithm>
 #include <cctype>
@@ -83,23 +84,6 @@ std::string normalize_llamacpp_metric_name(const std::string& name) {
         sanitized = sanitized.substr(prefix.size());
     }
     return "lemonade_llamacpp_" + sanitized;
-}
-
-std::string append_prometheus_labels(const std::string& existing_labels,
-                                     const std::map<std::string, std::string>& labels) {
-    std::ostringstream oss;
-    bool first = existing_labels.empty();
-    if (!existing_labels.empty()) {
-        oss << existing_labels;
-    }
-    for (const auto& [key, value] : labels) {
-        if (!first) {
-            oss << ",";
-        }
-        first = false;
-        oss << key << "=\"" << prometheus_escape_label_value(value) << "\"";
-    }
-    return oss.str();
 }
 
 class PrometheusBuilder {
@@ -211,7 +195,8 @@ std::string rewrite_llamacpp_sample_line(const std::string& line,
         value_start = label_end + 1;
     }
 
-    std::string merged_labels = append_prometheus_labels(label_text, labels);
+    std::string merged_labels = prometheus_metrics_internal::append_prometheus_labels(
+        label_text, labels, prometheus_escape_label_value);
     if (!merged_labels.empty()) {
         metric_name += "{" + merged_labels + "}";
     }

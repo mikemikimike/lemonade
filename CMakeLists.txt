@@ -3802,6 +3802,13 @@ if(BUILD_TESTING AND EXISTS "${_TELEMETRY_HELPERS_TEST_SRC}")
     add_cpp_ci_test(TelemetryHelpersTest CI ON COMMAND test_telemetry_helpers)
 endif()
 
+set(_PROMETHEUS_METRICS_TEST_SRC "${CMAKE_CURRENT_SOURCE_DIR}/test/cpp/test_prometheus_metrics.cpp")
+if(BUILD_TESTING AND EXISTS "${_PROMETHEUS_METRICS_TEST_SRC}")
+    add_executable(test_prometheus_metrics test/cpp/test_prometheus_metrics.cpp)
+    target_include_directories(test_prometheus_metrics PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/cpp/server")
+    add_cpp_ci_test(PrometheusMetricsTest CI ON COMMAND test_prometheus_metrics)
+endif()
+
 if(BUILD_TESTING AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/test/cpp/test_live_throughput.cpp")
     add_executable(test_live_throughput test/cpp/test_live_throughput.cpp)
     target_include_directories(test_live_throughput PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/cpp/include")
